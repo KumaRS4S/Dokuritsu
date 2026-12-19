@@ -1,4 +1,4 @@
-const { getStore } = require('@netlify/blobs');
+const { getStore, connectLambda } = require('@netlify/blobs');
 
 // Model and limits are pinned here, server-side, so visitors can't choose
 // a different model or burn tokens through this proxy. When Anthropic retires
@@ -50,6 +50,7 @@ exports.handler = async (event) => {
     const lastUser = [...(reqBody.messages || [])].reverse().find(m => m.role === 'user');
     const reply = (data.content || []).map(b => b.text || '').join('');
     if (lastUser && reply) {
+      connectLambda(event); // required for Blobs in exports.handler-style functions
       const store = getStore('chat-logs');
       const key = `${new Date().toISOString()}-${Math.random().toString(36).slice(2, 8)}`;
       await store.setJSON(key, {

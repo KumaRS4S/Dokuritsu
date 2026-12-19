@@ -1,12 +1,13 @@
-const { getStore } = require('@netlify/blobs');
+import { getStore } from '@netlify/blobs';
 
-exports.handler = async () => {
+// Modern Netlify function: Blobs is configured automatically. Scheduled via netlify.toml.
+export default async () => {
 const store = getStore('chat-logs');
 const { blobs } = await store.list();
 
 if (!blobs.length) {
 console.log('No chat logs to summarize this run.');
-return { statusCode: 200 };
+return;
 }
 
 // Fetch in parallel: scheduled functions are cut off after 30 seconds
@@ -43,12 +44,12 @@ const data = await res.json();
 summaryText = (data.content || []).map(b => b.text || '').join('');
 } catch (err) {
 console.log('summary generation failed:', err.message);
-return { statusCode: 500 };
+return;
 }
 
 if (!summaryText) {
 console.log('Empty summary, skipping delivery and delete.');
-return { statusCode: 200 };
+return;
 }
 
 // Archive the summary permanently (small text, kept indefinitely)
@@ -82,5 +83,5 @@ await store.delete(b.key);
 }
 
 console.log(`Summarized and cleared ${entries.length} chat logs for ${monthLabel}.`);
-return { statusCode: 200 };
+return;
 };
