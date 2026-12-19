@@ -34,8 +34,9 @@ headers: {
 'anthropic-version': '2023-06-01'
 },
 body: JSON.stringify({
-model: 'claude-sonnet-4-5',
-max_tokens: 1200,
+model: 'claude-sonnet-5-5',
+max_tokens: 2000,
+thinking: { type: 'between_tools' },
 messages: [{ role: 'user', content: summaryPrompt }]
 })
 });
