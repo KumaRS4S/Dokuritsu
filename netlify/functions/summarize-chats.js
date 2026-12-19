@@ -9,11 +9,10 @@ console.log('No chat logs to summarize this run.');
 return { statusCode: 200 };
 }
 
-const entries = [];
-for (const b of blobs) {
-const entry = await store.get(b.key, { type: 'json' });
-if (entry) entries.push(entry);
-}
+// Fetch in parallel: scheduled functions are cut off after 30 seconds
+const entries = (await Promise.all(
+blobs.map(b => store.get(b.key, { type: 'json' }).catch(() => null))
+)).filter(Boolean);
 entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
 const transcript = entries
@@ -35,7 +34,7 @@ headers: {
 },
 body: JSON.stringify({
 model: 'claude-sonnet-5-5',
-max_tokens: 2000,
+max_tokens: 1500,
 thinking: { type: 'between_tools' },
 messages: [{ role: 'user', content: summaryPrompt }]
 })
